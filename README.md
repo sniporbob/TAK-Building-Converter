@@ -2,6 +2,8 @@
 
 Download building footprints and estimated heights, then convert them into **opaque 3D buildings in one offline `.3tz` archive** for ATAK. Building bases use the elevations in your completed **DEM-2-TAK terrain `.sqlite`**, so the two projects share the same ground and WGS84 height reference. An optional tool bakes the roofs into a new terrain `.sqlite` instead.
 
+<img src=https://github.com/sniporbob/TAK-Building-Converter/blob/main/images/ReadmeImage.png>
+
 Version **1.4.1**. Version can be checked with `python buildings_to_atak.py --version`.
 
 ## What data is this?
