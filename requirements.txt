@@ -1,0 +1,5 @@
+numpy>=1.23.5,<3
+Pillow>=10.4,<13
+shapely>=2.0.6,<3
+mapbox-earcut>=1.0.2,<3
+ijson>=3.3,<4

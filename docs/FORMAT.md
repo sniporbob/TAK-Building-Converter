@@ -1,0 +1,75 @@
+# Format and implementation notes
+
+## Input and foundation
+
+The downloader reads Microsoft's dated CSV location/quadkey index, selects intersecting Web Mercator source partitions and streams gzip GeoJSONL. The misleading `.csv.gz` partition extension is Microsoft's published format; its content is GeoJSONL. Retained footprints stay whole. Download cache identities include the complete source URL and are verified by SHA-256 before reuse. Source bytes are not assumed to be current merely because the filenames match.
+
+Downloader filtering uses spawned CPU processes with `--workers`, while `--download-threads` independently bounds concurrent source fetch/cache verification tasks. Both default to four in 1.4.1. The parent streams gzip lines into chunks of at most 1,024 lines or approximately 1 MiB (a single unusually large line can exceed that target). At most twice the CPU worker count is queued, including completed results awaiting order. Each worker prepares its own bbox/administrative polygon once; full boundary geometry is not resent with each chunk. The parent writes results in index/line order. Source prefetch is bounded to twice the download-thread count, and only validated complete files enter the persistent cache. `--offline` keeps all network calls disabled; `--plan` starts neither pool. Input rows, filter chunks, limits and stage timings are recorded in the source receipt.
+
+Optional US state/county selection fetches official Census TIGERweb attribute lookups, resolves names/postal abbreviations/FIPS locally, and queries one WGS84 Polygon/MultiPolygon using only the validated numeric GEOID. Geometry supplies the partition-selection bbox, while a prepared polygon tests full-footprint coverage during streaming. Bbox-only downloads keep the original intersection policy. Boundary/index/partition caches verify URL and SHA-256 on reuse; error or truncated lookup responses are rejected before installation. The source receipt carries boundary identifiers, response hashes and attribution into the final archive or baked terrain.
+
+Local converter input is RFC 7946 WGS84 longitude/latitude. FeatureCollections stream through ijson; GeoJSONL is read line by line. Legacy `crs` declarations, non-finite/projected coordinates and dateline-spanning footprints are rejected. Polygon Z values are ignored. Dateline regions and polar latitudes outside ±85.05112878 must be split/prepared separately. Conversion uses filesystem paths; a mounted NAS still generates network filesystem traffic. The model and baking converters do not call web services or perform address lookups.
+
+Shapely/GEOS repairs invalid geometry by default; polygon components survive, while non-polygon remnants are discarded. Rings are oriented with counterclockwise exteriors and clockwise holes. Each Polygon part becomes one solid. Canonical geometry plus height/minimum height identifies exact duplicates. Distinct overlapping footprints remain; merging separate datasets or OSM building/part hierarchies needs external conflation first.
+
+An interior representative point, perimeter vertices and segment midpoints sample the original terrain. The selected max/median/center defines the reference ground elevation; top roof HAE is reference plus supplied/assumed above-ground height. For ordinary buildings, the base extends below the minimum sample by the skirt. Elevated `min_height` parts start at reference plus minimum height. A large footprint may need more detailed terrain/foundation modeling than these samples provide.
+
+## Reading terrain
+
+Only completed geographic HAE Terrain-RGB SQLite from the companion Lidar Converter is supported. Core tables are `tiles(key, provider, tile)` and `ATAK_metadata(key, value)`. Geographic zoom z has `2^(z+1)` columns and `2^z` rows with north-origin y. The key is `(((z << z) + x) << z) + y`; a tile spans `180 / 2^z` degrees per side.
+
+The reader validates PNG CRCs, 256×256 RGBA format and `tAKa` metadata, including `srid=4326`, `heights=ellipsoidal` and the exact tile index. Elevation is `-10000 + 0.1*(R*65536 + G*256 + B)` meters; alpha zero is missing ground. By default, the existing foundation samples must all have valid ground at the finest stored zoom; a missing tile or required nodata-free neighborhood skips the complete polygon part. Coarser overviews cannot expand this accepted boundary. A point exactly on a shared tile edge may use either supported side. `--no-terrain-crop` restores finest-to-coarsest fallback and the explicit missing-ground error/skip policy. Used zooms are reported. No extra sample locations, per-pixel footprint coverage checks or database-wide tile enumeration are added. This is sampled boundary screening, not an exhaustive interior-coverage guarantee.
+
+The Lidar Converter samples inclusive tile endpoints using 256 samples over **255 intervals**. Bilinear lookup here uses that same convention, not imagery pixel-center offsets. Zero-weight nodata neighbors do not invalidate an exact valid sample; nonzero-weight missing values never become zero elevation. There is no independent vertical datum conversion.
+
+The terrain database is opened in read-only mode with a consistent read transaction. Zoom bounds use independently optimized minimum/maximum primary-key lookups; version 1.0.2 removes the former combined-aggregate full scan. Individual tile fetches use the primary key and a bounded LRU holds decoded height arrays. Reports record query/cache/decode counters and times. The recorded terrain fingerprint uses filename, size, timestamp and selected metadata, not a full hash of a potentially enormous SQLite. It is provenance, not a cryptographic proof that every ground byte is unchanged. Input footprint files are fully hashed.
+
+## Model geometry and georeferencing
+
+Earcut triangulates the footprint and courtyard holes; its triangle area is checked against the polygon area. Roof, reversed bottom and outward-facing walls form a solid. Triangles that collapse or reverse winding when stored as local float32 coordinates are omitted; nearly collinear outlines can produce such numerically unstable slivers. This can remove tiny faces at storage precision and does not relax the archive winding checks. Positions convert directly from WGS84 longitude/latitude/HAE to WGS84 ECEF. No UTM zone assumption is involved. Normals are flat per face. The opaque glTF PBR material uses a white base-color factor and a solid 2×2 PNG base-color texture containing the selected sRGB bytes. Every vertex has UV coordinates `(0.5, 0.5)`. A white factor avoids multiplying the gray twice in standards-compliant viewers, and an embedded texture avoids ATAK's published textureless white fallback. Images and UVs are stored in the GLB; no image downloads are needed. UVs add eight bytes per vertex to the uncompressed geometry payload.
+
+Each model tile uses a double-precision ECEF `RTC_CENTER` and float32 local positions to avoid Earth-scale float jitter. Both 3D Tiles and ATAK's published b3dm loader apply a glTF Y-up to tile Z-up rotation. The writer applies its inverse to positions/normals before packaging. An extra tile transform is unnecessary; applying the rotation twice would misplace the model.
+
+Output uses 3D Tiles **1.0**, b3dm version 1 and embedded glTF **2.0**. It does not use Draco, mesh compression, external textures, implicit tiling or glTF-only 3D Tiles 1.1 content. The tiny color PNG is stored in an image buffer view, referenced by `baseColorTexture` and `TEXCOORD_0`; it is independent of satellite imagery. Batch IDs and metadata preserve source IDs, input heights, height provenance and reference ground elevation.
+
+Model tile grouping uses a geographic grid, initially zoom 14. Building representative points choose a group; complete solids are not clipped at grid boundaries. Dense groups subdivide to zoom 22 until the configured building-part limit is met. A quadtree uses actual content bounding regions, including buildings crossing group boundaries. Leaves contain full-detail solids; parents provide spatial organization without coarse replacement meshes. Wide-area views can still be expensive. This is spatial tiling, not a city-scale mesh simplification engine.
+
+## 3TZ packaging
+
+The `.3tz` is a ZIP64-capable archive with uncompressed entries for compatibility and random access. Each entry's local header contains its CRC and sizes. `tileset.json` is at the root and references only internal relative b3dm paths. `manifest.json`, `ATTRIBUTION.txt` and `README.txt` accompany the content.
+
+The final entry is the uncompressed `@3dtilesIndex1@`. Its 24-byte records hold MD5(UTF-8 normalized path) plus a little-endian uint64 local-header offset. Ordering compares the digest as a pair of little-endian uint64 values, first word then second; lexicographic byte order is different. MD5 is required by the archive format and is not used here as a security checksum. Input/download integrity uses SHA-256.
+
+The working output is a temporary sibling. Structural validation runs before atomic no-overwrite installation. Work databases and unfinished output are removed on ordinary errors or Ctrl+C. A crash/power loss can leave temporary files; these are not valid final outputs. A completed archive embeds its own manifest even if writing the adjacent desktop report is interrupted.
+
+## Baking
+
+Baking starts from the original terrain and writes a fresh database with only the core terrain tables/catalog/metadata. For every source tile, an RTree queries intersecting building parts. Only valid existing samples inside the exact footprint, including its boundary and excluding courtyard interiors, can be raised. The highest applicable roof wins; higher existing ground is retained. No overviews or finer zooms are created.
+
+Unmodified tile blobs are copied byte-for-byte. Modified tiles retain their geographic/height metadata and are re-encoded at 0.1 m precision. All zooms are considered, so changing map scale cannot silently reveal an untouched original coarse tile. Coarse samples may miss a small footprint entirely; interpolation then yields ramps rather than vertical walls. If no sample changes anywhere, the tool stops without installing a derivative.
+
+The baked output deliberately omits the original incremental converter state, because a later lidar update could otherwise silently replace roofs with bare earth. Its embedded `terrain_buildings_manifest` also prevents using it as the ground input for a second model/bake pass.
+
+## Scaling
+
+Normalization/deduplication uses an on-disk SQLite, not an in-memory collection of the entire input. Models are built leaf by leaf. A bounded tile cache and leaf building limit constrain the main arrays, but very complex individual footprints, tile hierarchy metadata and archive indexing still consume additional RAM. A single ring above 50,000 vertices is rejected for simplification first.
+
+Model conversion and baking default to four workers in 1.4.1; `--workers 1` keeps CPU work serial. In 1.4.0, higher values use separate, sequential worker pools for geometry normalization, foundation sampling and model leaf meshes or terrain roof evaluation/PNG encoding. `--prepare-workers` can override the first two pools. Input parsing, staging/deduplication, working/output SQLite writes and archive validation remain in the parent. Preparation workers lazily open their own read-only terrain connection and bounded decoded cache; no connection is inherited or shared across processes. Other workers receive plain records/WKB/PNG data. Terrain size/mtime is checked against the validated source when a preparation worker opens it; keep input terrain unchanged throughout conversion.
+
+Normalization preserves source order in the working database. Canonical duplicate candidates retain the first source and count their multiplicity so accepted duplicates and unsupported duplicates keep the original reporting policy. Ground jobs read a spatial index ordered by finest terrain-tile x/y, in bounded 128-part chunks. Foundation points and interpolation rules are unchanged. Retained rows keep source ordering for leaf construction even when sampling order differs. The parent batches SQL writes; eligible normalized candidates, including parts later excluded by terrain checks, need working disk space. The working database has a 64 MiB page-cache budget. Very complex individual input features can still exceed typical chunk sizes.
+
+The ordered queues hold at most twice their worker count, including completed results awaiting their turn. Baking bypasses workers for tiles without footprint candidates. Worker failures cancel pending jobs and preserve atomic final-output installation; Ctrl+C is handled in the parent. A status thread prints cached counters and never touches SQLite itself. Reports include stage wall times, actual worker PIDs, cumulative worker CPU time and a bounded sample of job overlap. Summed terrain operation times can overlap in parallel mode. The adjacent report includes final archive-validation timing, which cannot be added retrospectively to the manifest embedded before that check.
+
+Source cache, working SQLite and uncompressed `.3tz` need disk space; output size is not predictable from compressed source size. Large statewide datasets should be partitioned into manageable regions and tested on the actual phone. There is no model append/update/resume API; rebuilding uses cached downloads and a new output name.
+
+## Primary references
+
+- [Census TIGERweb States and Counties](https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/State_County/MapServer), state/county attributes and polygon queries.
+- [Microsoft Global ML Building Footprints](https://github.com/microsoft/GlobalMLBuildingFootprints), including its current format, height semantics and license.
+- [ATAK version history](https://github.com/deptofdefense/AndroidTacticalAssaultKit-CIV/blob/main/VERSION.md), documenting native `.3tz` support.
+- [ATAK b3dm loader](https://github.com/deptofdefense/AndroidTacticalAssaultKit-CIV/blob/main/takkernel/engine/src/main/cpp/formats/cesium3dtiles/B3DM.cpp), especially RTC translation and Y-up rotation.
+- [ATAK glTF 2 renderer](https://github.com/deptofdefense/AndroidTacticalAssaultKit-CIV/blob/main/takkernel/engine/src/main/jni/c3dt/GLTFRenderer_v2.cpp), including its white fallback for textureless meshes and embedded-texture rendering path. This is published source, not a capture of the user's exact running binary.
+- [ATAK Cesium scene loader](https://github.com/deptofdefense/AndroidTacticalAssaultKit-CIV/blob/main/takkernel/engine/src/main/cpp/model/Cesium3DTilesSceneInfoSpi.cpp), including absolute-altitude tileset handling.
+- [3D Tiles specification](https://github.com/CesiumGS/3d-tiles), legacy b3dm and embedded glTF.
+- [3TZ specification](https://github.com/Maxar-Public/3tz-specification/blob/main/Specification.md), local-header/index requirements and hash ordering.
+- [Cesium 3D Tiles Validator](https://github.com/CesiumGS/3d-tiles-validator).

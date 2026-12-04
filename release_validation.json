@@ -1,0 +1,929 @@
+{
+  "converter_version": "1.4.1",
+  "validation_date": "2026-12-04",
+  "host": {
+    "system": "Linux",
+    "python": "3.12.16",
+    "sqlite": "3.53.1",
+    "dependencies": {
+      "numpy": "2.3.5",
+      "Pillow": "12.3.0",
+      "shapely": "2.2.0",
+      "mapbox-earcut": "2.1.0",
+      "ijson": "3.6.0"
+    }
+  },
+  "regression_tests": {
+    "status": "passed",
+    "count": 100,
+    "command": "python -m unittest discover -s tests -v"
+  },
+  "environment_check": "passed",
+  "lint_check": "ruff passed",
+  "compile_check": "passed",
+  "live_source": {
+    "index_url": "https://bfppub.blob.core.windows.net/%24web/2026-11-12/dataset-links.csv",
+    "index_sha256": "b3e3e9966cdfd3e3cef4aeed43a36c6d144e96d537501506a669ded68b127612",
+    "partitions": [
+      {
+        "url": "https://bfppub.z5.web.core.windows.net/2026-11-12/global-buildings.geojsonl/RegionName=UnitedStates/quadkey=032003002/part-00079-4b4e6876-7466-49a9-940f-834dab87ccde.c000.csv.gz",
+        "sha256": "18406682b92282e214ecaade2b7c9b23aaefec81b51cfc490d959c1a5a84f138",
+        "size_bytes": 31354517,
+        "location": "UnitedStates",
+        "quadkey": "032003002",
+        "upload_date": "2026-11-12"
+      }
+    ],
+    "bbox_wsen": [
+      -83.94,
+      35.95,
+      -83.92,
+      35.97
+    ],
+    "footprints": 1027,
+    "positive_source_heights": 928,
+    "default_height_assumptions": 99,
+    "footprint_file_sha256": "ed3d7cdb54ccb97bdb3fca6b9d5b9ce5ac1599ba63db400b06762f3a09498511"
+  },
+  "model_test": {
+    "model_tiles": 9,
+    "triangles": 24592,
+    "ground": "explicit constant 300 m HAE validation plane, not actual terrain"
+  },
+  "cesium_3d_tiles_validator": {
+    "version": "0.6.1",
+    "constant_ground_archive": {
+      "date": "2026-12-04T06:58:41.655Z",
+      "numErrors": 0,
+      "numWarnings": 0,
+      "numInfos": 0
+    },
+    "synthetic_terrain_archive": {
+      "date": "2026-12-04T07:00:46.287Z",
+      "numErrors": 0,
+      "numWarnings": 0,
+      "numInfos": 0
+    },
+    "tested_converter_version": "1.0.0; 1.0.2 integration confirms identical b3dm payloads and tileset root",
+    "textured_archive_v1_0_3": {
+      "date": "2026-12-04T16:51:32.381Z",
+      "numErrors": 0,
+      "numWarnings": 0,
+      "numInfos": 0
+    },
+    "county_archive_v1_1_0": {
+      "date": "2026-12-04T17:33:25.615Z",
+      "numErrors": 0,
+      "numWarnings": 0,
+      "numInfos": 0
+    }
+  },
+  "independent_coordinate_check": {
+    "method": "Independent PROJ/pyproj EPSG:4978 to EPSG:4979, then nearest original footprint vertex; apply loader Y-up rotation before transform",
+    "vertices": 73776,
+    "maximum_horizontal_error_m": 3.074383489702124e-05,
+    "maximum_height_error_m": 2.0665116608142853e-05,
+    "ground": "explicit constant 300 m HAE validation plane, not real terrain"
+  },
+  "terrain_bake_test": {
+    "copied_tiles": 594,
+    "modified_tiles": 304,
+    "raised_samples": 3521168,
+    "raised_samples_by_zoom": {
+      "16": 704320,
+      "17": 2816848
+    },
+    "ground": "synthetic sloping HAE Terrain-RGB at zooms 16 and 17; not real ground"
+  },
+  "phone_validation": {
+    "target_atak_version": "5.6.0",
+    "status": "user_reported_successful_import_and_building_geometry_display",
+    "tested_converter_version": "not specified in user report",
+    "reported_appearance": "white with previous factor-only material",
+    "v1.0.3_gray_texture_appearance": "pending user device confirmation",
+    "airplane_mode": "not explicitly reported",
+    "height_accuracy_and_statewide_performance": "not verified",
+    "latest_user_report": "model generation works very well; user has not tried terrain baking"
+  },
+  "github_ci": {
+    "status": "workflow provided; not run on GitHub",
+    "matrix": [
+      "Ubuntu 22.04 / Python 3.10",
+      "Ubuntu 24.04 / Python 3.12"
+    ]
+  },
+  "resolution_correction": {
+    "status": "passed",
+    "latitude_degrees": 36,
+    "samples_per_side": 256,
+    "intervals_per_side": 255,
+    "angular_formula": "180 / (2**zoom * 255)",
+    "independent_check": "pyproj.Geod WGS84 ellipsoidal inverse distances",
+    "rows": [
+      {
+        "zoom": 16,
+        "east_west_m": 0.9711449599383402,
+        "north_south_m": 1.195129402611551,
+        "degrees_per_sample": 1.0770909926470589e-05
+      },
+      {
+        "zoom": 17,
+        "east_west_m": 0.48557248060982183,
+        "north_south_m": 0.5975647012143002,
+        "degrees_per_sample": 5.3854549632352945e-06
+      },
+      {
+        "zoom": 19,
+        "east_west_m": 0.12139312047278121,
+        "north_south_m": 0.1493911744917112,
+        "degrees_per_sample": 1.3463637408088236e-06
+      }
+    ],
+    "documentation_error": "Initial building README distances were overstated by 10; Lidar Converter README was correct",
+    "practical_correction": "Use existing zoom-16 terrain for initial building/baking tests; no zoom-19 rebuild required"
+  },
+  "startup_performance_fix": {
+    "sqlite_version": "3.53.1",
+    "rows": 100000,
+    "queries": [
+      {
+        "name": "previous",
+        "sql": "SELECT MIN(key),MAX(key) FROM tiles",
+        "vm_instructions": 700011,
+        "seconds_with_instruction_counter": 0.07661925399997926,
+        "bounds": [
+          0,
+          99999
+        ],
+        "plan": [
+          [
+            3,
+            0,
+            216,
+            "SCAN tiles"
+          ]
+        ]
+      },
+      {
+        "name": "fixed",
+        "sql": "SELECT (SELECT MIN(key) FROM tiles), (SELECT MAX(key) FROM tiles)",
+        "vm_instructions": 37,
+        "seconds_with_instruction_counter": 4.279199993106886e-05,
+        "bounds": [
+          0,
+          99999
+        ],
+        "plan": [
+          [
+            1,
+            0,
+            0,
+            "SCAN CONSTANT ROW"
+          ],
+          [
+            4,
+            0,
+            0,
+            "SCALAR SUBQUERY 1"
+          ],
+          [
+            9,
+            4,
+            216,
+            "SEARCH tiles"
+          ],
+          [
+            23,
+            0,
+            0,
+            "SCALAR SUBQUERY 2"
+          ],
+          [
+            28,
+            23,
+            216,
+            "SEARCH tiles"
+          ]
+        ]
+      }
+    ]
+  },
+  "performance_integration": {
+    "status": "passed",
+    "footprints": 1027,
+    "geometry_comparison": "all 9 b3dm payloads and tileset root byte/structure identical to original release",
+    "download_comparison": "retained GeoJSONL bytes identical",
+    "bake_comparison": "all 594 height arrays identical including nodata",
+    "local_model_seconds": 2.380722192999883,
+    "local_bake_seconds": 3.8660449750000225,
+    "ground_io": {
+      "sample_requests": 15377,
+      "tile_cache_hits": 14483,
+      "tile_cache_misses": 895,
+      "tile_queries": 895,
+      "tile_blob_bytes": 2522821,
+      "tile_decodes": 895,
+      "tile_query_seconds": 0.038200115997597095,
+      "tile_decode_seconds": 0.7968301979988155,
+      "range_query_seconds": 0.0008848600000419538,
+      "startup_seconds": 0.020529725000187682
+    },
+    "limits": "Controlled synthetic terrain on local filesystem, not user NAS or real lidar tile entropy",
+    "nas_runtime_measured": false,
+    "tested_converter_version": "1.0.2; historical byte-for-byte b3dm comparison before textured color change"
+  },
+  "progress_validation": {
+    "status": "passed",
+    "default_interval_seconds": 5,
+    "heartbeat_during_blocked_operation": true,
+    "thread_stops_on_error": true,
+    "quiet_and_phase_only_modes": true,
+    "sqlite_access_from_status_thread": false
+  },
+  "appearance_validation": {
+    "tiles": 9,
+    "geometry_arrays": "byte-for-byte unchanged from v1.0.2",
+    "tileset_root": "unchanged",
+    "rgba_pixels": [
+      112,
+      112,
+      112,
+      255
+    ],
+    "texture_size": [
+      2,
+      2
+    ],
+    "base_color_factor": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "phone_color_confirmation": "pending"
+  },
+  "terrain_boundary_screening": {
+    "status": "passed",
+    "footprints": 1027,
+    "model_tiles": 9,
+    "payload_comparison": "all 9 b3dm files byte-for-byte identical to v1.0.3; tileset root unchanged",
+    "sample_requests": 15377,
+    "tile_queries": 895,
+    "same_sample_requests_and_queries_as_v1_0_3": true,
+    "ground": "controlled synthetic sloped HAE terrain, not actual Knoxville elevations",
+    "scope": "local regression check; no user NAS runtime measurement",
+    "regression_cases": [
+      "irregular L-shaped coverage",
+      "crossing outer edge",
+      "nodata at partial edge tile",
+      "coarse overview exclusion",
+      "exact shared tile edge",
+      "9 original foundation samples only",
+      "opt-out restores coarse fallback"
+    ],
+    "exhaustive_interior_check": false
+  },
+  "administrative_selection": {
+    "live_county_download": "passed",
+    "display_name": "Knox County, Tennessee",
+    "geoid": "47093",
+    "footprints": 196040,
+    "positive_source_heights": 158956,
+    "partitions": 4,
+    "output_sha256": "d4459f82f3bd0c11ac19042c6e2496fffafb574609ed2c270b2ebaab989f808f",
+    "boundary": {
+      "source": "U.S. Census Bureau, TIGERweb",
+      "service_url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/State_County/MapServer",
+      "display_name": "Knox County, Tennessee",
+      "state_name": "Tennessee",
+      "state_fips": "47",
+      "county_name": "Knox County",
+      "county_fips": "093",
+      "geoid": "47093",
+      "selection": "whole footprints fully covered by administrative polygon",
+      "geometry_repaired": false,
+      "vintage": "current service at first cache download; retained with verified URL/hash",
+      "responses": [
+        {
+          "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/State_County/MapServer/0/query?where=1%3D1&outFields=STATE%2CGEOID%2CSTUSAB%2CNAME%2CBASENAME&returnGeometry=false&f=json",
+          "sha256": "e40fafb1d0a395cdde400de1323ca82574f752c6b92286f66d0bdf97a749938c",
+          "size_bytes": 6155
+        },
+        {
+          "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/State_County/MapServer/1/query?where=STATE%3D%2747%27&outFields=STATE%2CCOUNTY%2CGEOID%2CNAME%2CBASENAME&returnGeometry=false&f=json",
+          "sha256": "42f49ef6e89987782a8cda64521d4923023a7eac8b7541f0ea19eeb0eebc748f",
+          "size_bytes": 10549
+        },
+        {
+          "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/State_County/MapServer/1/query?where=GEOID%3D%2747093%27&outFields=STATE%2CCOUNTY%2CGEOID%2CNAME%2CBASENAME&returnGeometry=true&outSR=4326&f=geojson",
+          "sha256": "a597b57ada1532be3b21de856b1ee0af1226d8d2e4c63252007af12d9a5dc476",
+          "size_bytes": 198486
+        }
+      ]
+    },
+    "offline_repeat": {
+      "status": "passed",
+      "network_calls_forbidden": true,
+      "output_bytes_identical": true
+    },
+    "limits": "Live Knox County source validation; not statewide phone testing",
+    "partial_terrain_conversion": {
+      "status": "passed",
+      "input_features": 196040,
+      "retained_parts": 2143,
+      "outside_terrain_parts": 193897,
+      "model_tiles": 12,
+      "triangles": 46315,
+      "ground": "controlled downtown-area synthetic sloping terrain; not real Knox County elevations",
+      "terrain_sampling": {
+        "enabled": true,
+        "zoom": 17,
+        "samples": "existing representative point, perimeter vertices and edge midpoints",
+        "exhaustive_interior_check": false
+      },
+      "ground_io": {
+        "sample_requests": 223572,
+        "tile_cache_hits": 30457,
+        "tile_cache_misses": 193116,
+        "tile_queries": 193116,
+        "tile_blob_bytes": 8280171,
+        "tile_decodes": 2938,
+        "tile_query_seconds": 0.4249753409485493,
+        "tile_decode_seconds": 2.819988910990787,
+        "range_query_seconds": 9.207600010086026e-05,
+        "startup_seconds": 0.02047058800008017
+      },
+      "full_cli": "passed",
+      "local_cli_seconds": 27.30678184599992
+    },
+    "live_state_boundary": {
+      "status": "passed",
+      "state": {
+        "source": "U.S. Census Bureau, TIGERweb",
+        "service_url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/State_County/MapServer",
+        "display_name": "Tennessee",
+        "state_name": "Tennessee",
+        "state_fips": "47",
+        "county_name": null,
+        "county_fips": null,
+        "geoid": "47",
+        "selection": "whole footprints fully covered by administrative polygon",
+        "geometry_repaired": false,
+        "vintage": "current service at first cache download; retained with verified URL/hash",
+        "responses": [
+          {
+            "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/State_County/MapServer/0/query?where=1%3D1&outFields=STATE%2CGEOID%2CSTUSAB%2CNAME%2CBASENAME&returnGeometry=false&f=json",
+            "sha256": "e40fafb1d0a395cdde400de1323ca82574f752c6b92286f66d0bdf97a749938c",
+            "size_bytes": 6155
+          },
+          {
+            "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/State_County/MapServer/0/query?where=GEOID%3D%2747%27&outFields=STATE%2CGEOID%2CSTUSAB%2CNAME%2CBASENAME&returnGeometry=true&outSR=4326&f=geojson",
+            "sha256": "23de56475371c4d804540b2323ecf435662de5d34dfd5569ab0d29a2fa60284f",
+            "size_bytes": 1178415
+          }
+        ]
+      },
+      "state_bounds": [
+        -90.31049099990554,
+        34.98292399972572,
+        -81.6468999995569,
+        36.678255000030305
+      ],
+      "county_bounds": [
+        -84.27347000015975,
+        35.793805999804924,
+        -83.6509109998792,
+        36.18647900033978
+      ],
+      "state_intersects_county": true
+    }
+  },
+  "mesh_precision": {
+    "status": "passed",
+    "reproducer": "tests/fixtures/precision_sliver.geojsonl",
+    "county_test_unrepresentable_triangles_removed": 1,
+    "smaller_city_sample": "all 9 original v1.0.3 b3dm payloads remain byte-for-byte identical"
+  },
+  "american_english_spelling": {
+    "status": "passed",
+    "scope": "README, documentation, CLI help, comments, docstrings, internal names and tests",
+    "existing_unit_suffix_compatibility": "preserved",
+    "conversion_calculations": "unchanged",
+    "historical_integration_records": "retained from their recorded release versions",
+    "test_count": 71,
+    "scan": "all packaged text files passed",
+    "tested_converter_version": "1.1.1"
+  },
+  "parallel_processing": {
+    "status": "passed",
+    "host_available_cpus": 9,
+    "benchmark_type": "controlled local filesystem; 16 translated copies of 1027 real Knoxville footprints, 16432 parts; constant 300m HAE for large workload; synthetic sloped terrain for small/bake runs",
+    "not_measured": "user NAS performance; no guaranteed speedup on other inputs",
+    "results": {
+      "large_1": {
+        "elapsed_seconds": 19.53457205899997,
+        "encoding_seconds": 17.484719422000012,
+        "building_parts": 16432,
+        "model_tiles": 139,
+        "triangles": 393472,
+        "geometry_identical": true
+      },
+      "large_4": {
+        "elapsed_seconds": 8.672953947999986,
+        "encoding_seconds": 6.313582482000015,
+        "building_parts": 16432,
+        "model_tiles": 139,
+        "triangles": 393472,
+        "geometry_identical": true
+      },
+      "large_8": {
+        "elapsed_seconds": 5.428257279999968,
+        "encoding_seconds": 3.403954480999971,
+        "building_parts": 16432,
+        "model_tiles": 139,
+        "triangles": 393472,
+        "geometry_identical": true
+      },
+      "small_1": {
+        "elapsed_seconds": 2.253719276999959,
+        "encoding_seconds": 1.0794832899999847,
+        "building_parts": 1027,
+        "model_tiles": 9,
+        "triangles": 24592,
+        "geometry_identical": true
+      },
+      "small_4": {
+        "elapsed_seconds": 1.9974872359999836,
+        "encoding_seconds": 0.7212529710000126,
+        "building_parts": 1027,
+        "model_tiles": 9,
+        "triangles": 24592,
+        "geometry_identical": true
+      },
+      "bake_1": {
+        "elapsed_seconds": 2.8791500149999933,
+        "copy_bake_seconds": 1.7163882659999672,
+        "bake": {
+          "copied_tiles": 594,
+          "modified_tiles": 304,
+          "raised_samples": 3521168,
+          "raised_samples_by_zoom": {
+            "16": 704320,
+            "17": 2816848
+          }
+        },
+        "heights_and_nodata_identical": true
+      },
+      "bake_4": {
+        "elapsed_seconds": 2.1849276309999937,
+        "copy_bake_seconds": 0.9728211430000329,
+        "bake": {
+          "copied_tiles": 594,
+          "modified_tiles": 304,
+          "raised_samples": 3521168,
+          "raised_samples_by_zoom": {
+            "16": 704320,
+            "17": 2816848
+          }
+        },
+        "heights_and_nodata_identical": true
+      }
+    },
+    "regression_checks": [
+      "actual spawned worker processes",
+      "bounded and ordered queue",
+      "parent-only passthrough without pickling",
+      "worker error propagation and shutdown",
+      "consumer cancellation and shutdown",
+      "worker count validation",
+      "identical model payloads and tree/order",
+      "identical baked arrays/nodata and direct-copy tile blobs",
+      "atomic cleanup after model/bake worker failure"
+    ],
+    "historical_equivalence": "small-model payloads match v1.0.3; all 594 synthetic baked arrays match v1.0.2"
+  },
+  "downloader_parallel": {
+    "status": "passed",
+    "conditions": "Real cached Microsoft source data, local filesystem, offline; no HTTP transfer benchmark. Nine available CPUs. Single measured runs, cache/scheduling can vary.",
+    "results": {
+      "baseline_v1_2_0": {
+        "seconds": 12.139133604999984,
+        "features": 1027,
+        "output_sha256": "ed3d7cdb54ccb97bdb3fca6b9d5b9ce5ac1599ba63db400b06762f3a09498511",
+        "case": "v1.2.0 cached real Microsoft single-partition downtown bbox; local filesystem; no HTTP"
+      },
+      "city_4": {
+        "seconds": 3.476240591000078,
+        "features": 1027,
+        "parallel": {
+          "workers": 4,
+          "download_threads": 1,
+          "filter_backend": "spawned processes",
+          "maximum_pending_filter_chunks": 8,
+          "maximum_pending_source_tasks": 2,
+          "rows_scanned": 294720,
+          "chunks_filtered": 288,
+          "chunk_line_limit": 1024,
+          "chunk_target_bytes": 1048576,
+          "output_order": "source index, then original line order"
+        },
+        "output_sha256": "ed3d7cdb54ccb97bdb3fca6b9d5b9ce5ac1599ba63db400b06762f3a09498511",
+        "bytes_identical_to_v1_2_0": true
+      },
+      "city_8": {
+        "seconds": 2.5371978779999154,
+        "features": 1027,
+        "parallel": {
+          "workers": 8,
+          "download_threads": 1,
+          "filter_backend": "spawned processes",
+          "maximum_pending_filter_chunks": 16,
+          "maximum_pending_source_tasks": 2,
+          "rows_scanned": 294720,
+          "chunks_filtered": 288,
+          "chunk_line_limit": 1024,
+          "chunk_target_bytes": 1048576,
+          "output_order": "source index, then original line order"
+        },
+        "output_sha256": "ed3d7cdb54ccb97bdb3fca6b9d5b9ce5ac1599ba63db400b06762f3a09498511",
+        "bytes_identical_to_v1_2_0": true
+      },
+      "county_8": {
+        "seconds": 6.77759801000002,
+        "features": 196040,
+        "positive_heights": 158956,
+        "parallel": {
+          "workers": 8,
+          "download_threads": 4,
+          "filter_backend": "spawned processes",
+          "maximum_pending_filter_chunks": 16,
+          "maximum_pending_source_tasks": 8,
+          "rows_scanned": 678377,
+          "chunks_filtered": 664,
+          "chunk_line_limit": 1024,
+          "chunk_target_bytes": 1048576,
+          "output_order": "source index, then original line order"
+        },
+        "output_sha256": "d4459f82f3bd0c11ac19042c6e2496fffafb574609ed2c270b2ebaab989f808f",
+        "bytes_and_partition_receipts_identical": true
+      }
+    },
+    "regression_checks": [
+      "single partition split across CPU jobs with ordered byte identity",
+      "administrative polygon initialized in CPU workers",
+      "overlapping source requests within thread limit",
+      "bounded prefetch and early consumer shutdown",
+      "cache corruption rejection",
+      "original line numbers and atomic output on worker error",
+      "truncated gzip rejection",
+      "plan starts no source or CPU pools",
+      "invalid concurrency rejected before source work",
+      "cancellation removes partial cache entry"
+    ]
+  },
+  "preparation_parallel": {
+    "status": "passed",
+    "method": "Local controlled comparisons against saved v1.3.0; covered case interleaves 16 shifted copies of 1027 real Knoxville footprints and matching synthetic sloped terrain (9504 tiles at zooms16/17). Partial case uses 196040 real county footprints over small downtown synthetic terrain, most skipped. Nine available CPUs. Not the user NAS or real lidar entropy.",
+    "comparisons": {
+      "covered": {
+        "before_seconds": 30.232123407000017,
+        "after_seconds": 7.152080728999977,
+        "retained_parts": 16432,
+        "input_features": 16432,
+        "outside_terrain_parts": 0,
+        "old_decodes": 23157,
+        "new_decodes": 7083,
+        "sample_requests_before": 246032,
+        "sample_requests_after": 246032,
+        "preparation": {
+          "workers": 8,
+          "terrain_order": "finest tile x/y; source IDs/order retained for output",
+          "normalization": {
+            "processes_seen": 8,
+            "jobs": 65,
+            "worker_cpu_seconds": 1.2282193119999998,
+            "average_cpu_cores_in_jobs": 1.370199231700743,
+            "observed_overlapping_jobs": 7,
+            "overlap_sample_jobs": 65,
+            "processes": {
+              "252": {
+                "jobs": 9,
+                "cpu_seconds": 0.18341842099999983
+              },
+              "255": {
+                "jobs": 8,
+                "cpu_seconds": 0.16944263999999998
+              },
+              "256": {
+                "jobs": 11,
+                "cpu_seconds": 0.21381533000000003
+              },
+              "257": {
+                "jobs": 8,
+                "cpu_seconds": 0.13234770199999996
+              },
+              "258": {
+                "jobs": 9,
+                "cpu_seconds": 0.165240966
+              },
+              "259": {
+                "jobs": 7,
+                "cpu_seconds": 0.12895836900000007
+              },
+              "260": {
+                "jobs": 7,
+                "cpu_seconds": 0.139032455
+              },
+              "261": {
+                "jobs": 6,
+                "cpu_seconds": 0.09596342899999999
+              }
+            }
+          },
+          "ground_sampling": {
+            "processes_seen": 8,
+            "jobs": 129,
+            "worker_cpu_seconds": 13.443167648,
+            "average_cpu_cores_in_jobs": 5.976070246943705,
+            "observed_overlapping_jobs": 8,
+            "overlap_sample_jobs": 129,
+            "processes": {
+              "326": {
+                "jobs": 16,
+                "cpu_seconds": 1.7694063000000002
+              },
+              "329": {
+                "jobs": 18,
+                "cpu_seconds": 1.727931592
+              },
+              "330": {
+                "jobs": 15,
+                "cpu_seconds": 1.5897267549999998
+              },
+              "331": {
+                "jobs": 17,
+                "cpu_seconds": 1.627352326
+              },
+              "332": {
+                "jobs": 16,
+                "cpu_seconds": 1.6860176849999997
+              },
+              "333": {
+                "jobs": 14,
+                "cpu_seconds": 1.649182024
+              },
+              "334": {
+                "jobs": 17,
+                "cpu_seconds": 1.677772049
+              },
+              "335": {
+                "jobs": 16,
+                "cpu_seconds": 1.7157789169999997
+              }
+            }
+          }
+        },
+        "phase_seconds": {
+          "prepare_normalization": 0.8963800909999691,
+          "prepare_ground_sampling": 2.249499603000004,
+          "preparation_total": 3.1753182960000004,
+          "model_encoding": 3.773121587999981,
+          "archive_validation": 0.1810422920000292
+        },
+        "model_activity": {
+          "processes_seen": 8,
+          "jobs": 144,
+          "worker_cpu_seconds": 24.745362569,
+          "average_cpu_cores_in_jobs": 6.558326306711144,
+          "observed_overlapping_jobs": 8,
+          "overlap_sample_jobs": 144,
+          "processes": {
+            "400": {
+              "jobs": 15,
+              "cpu_seconds": 2.9210488959999994
+            },
+            "403": {
+              "jobs": 16,
+              "cpu_seconds": 3.109976353
+            },
+            "404": {
+              "jobs": 20,
+              "cpu_seconds": 3.1216787459999997
+            },
+            "405": {
+              "jobs": 13,
+              "cpu_seconds": 3.0264674780000003
+            },
+            "406": {
+              "jobs": 20,
+              "cpu_seconds": 3.1404916910000003
+            },
+            "407": {
+              "jobs": 16,
+              "cpu_seconds": 3.2282970830000006
+            },
+            "408": {
+              "jobs": 28,
+              "cpu_seconds": 3.062644058
+            },
+            "409": {
+              "jobs": 16,
+              "cpu_seconds": 3.134758264000001
+            }
+          }
+        },
+        "payloads_identical": 144
+      },
+      "partial": {
+        "before_seconds": 27.774187572000017,
+        "after_seconds": 12.776634352000087,
+        "retained_parts": 2143,
+        "input_features": 196040,
+        "outside_terrain_parts": 193897,
+        "old_decodes": 2938,
+        "new_decodes": 812,
+        "sample_requests_before": 223572,
+        "sample_requests_after": 223572,
+        "preparation": {
+          "workers": 8,
+          "terrain_order": "finest tile x/y; source IDs/order retained for output",
+          "normalization": {
+            "processes_seen": 8,
+            "jobs": 766,
+            "worker_cpu_seconds": 11.437718223000001,
+            "average_cpu_cores_in_jobs": 1.7772080073622247,
+            "observed_overlapping_jobs": 8,
+            "overlap_sample_jobs": 256,
+            "processes": {
+              "483": {
+                "jobs": 97,
+                "cpu_seconds": 1.4773031929999996
+              },
+              "486": {
+                "jobs": 97,
+                "cpu_seconds": 1.4967003460000008
+              },
+              "487": {
+                "jobs": 96,
+                "cpu_seconds": 1.3838010290000007
+              },
+              "488": {
+                "jobs": 93,
+                "cpu_seconds": 1.333146916
+              },
+              "489": {
+                "jobs": 97,
+                "cpu_seconds": 1.4148731000000008
+              },
+              "490": {
+                "jobs": 98,
+                "cpu_seconds": 1.5502611830000004
+              },
+              "491": {
+                "jobs": 94,
+                "cpu_seconds": 1.3893208300000004
+              },
+              "492": {
+                "jobs": 94,
+                "cpu_seconds": 1.3923116259999992
+              }
+            }
+          },
+          "ground_sampling": {
+            "processes_seen": 8,
+            "jobs": 1532,
+            "worker_cpu_seconds": 5.061062007999996,
+            "average_cpu_cores_in_jobs": 0.9481961309433513,
+            "observed_overlapping_jobs": 4,
+            "overlap_sample_jobs": 256,
+            "processes": {
+              "557": {
+                "jobs": 195,
+                "cpu_seconds": 0.6123761469999993
+              },
+              "560": {
+                "jobs": 189,
+                "cpu_seconds": 0.7068773699999996
+              },
+              "561": {
+                "jobs": 185,
+                "cpu_seconds": 0.635440368
+              },
+              "562": {
+                "jobs": 187,
+                "cpu_seconds": 0.644222748999999
+              },
+              "563": {
+                "jobs": 197,
+                "cpu_seconds": 0.6098316519999999
+              },
+              "564": {
+                "jobs": 193,
+                "cpu_seconds": 0.5579098109999999
+              },
+              "565": {
+                "jobs": 186,
+                "cpu_seconds": 0.6274290829999993
+              },
+              "566": {
+                "jobs": 200,
+                "cpu_seconds": 0.6669748279999991
+              }
+            }
+          }
+        },
+        "phase_seconds": {
+          "prepare_normalization": 6.435779141000012,
+          "prepare_ground_sampling": 5.337568718999933,
+          "preparation_total": 11.92050795700004,
+          "model_encoding": 0.7469652590000351,
+          "archive_validation": 0.016869998999936797
+        },
+        "model_activity": {
+          "processes_seen": 8,
+          "jobs": 12,
+          "worker_cpu_seconds": 2.4261383590000003,
+          "average_cpu_cores_in_jobs": 3.2479935710100896,
+          "observed_overlapping_jobs": 8,
+          "overlap_sample_jobs": 12,
+          "processes": {
+            "631": {
+              "jobs": 3,
+              "cpu_seconds": 0.17715251600000004
+            },
+            "634": {
+              "jobs": 2,
+              "cpu_seconds": 0.308798525
+            },
+            "635": {
+              "jobs": 1,
+              "cpu_seconds": 0.33555895500000005
+            },
+            "636": {
+              "jobs": 2,
+              "cpu_seconds": 0.293499127
+            },
+            "637": {
+              "jobs": 1,
+              "cpu_seconds": 0.30471891399999995
+            },
+            "638": {
+              "jobs": 1,
+              "cpu_seconds": 0.366849428
+            },
+            "639": {
+              "jobs": 1,
+              "cpu_seconds": 0.29655463100000007
+            },
+            "640": {
+              "jobs": 1,
+              "cpu_seconds": 0.343006263
+            }
+          }
+        },
+        "payloads_identical": 12
+      }
+    },
+    "bake_arrays_and_nodata_unchanged": 594,
+    "regression_cases": [
+      "parallel normalization/repair/parts/duplicate fidelity",
+      "spatial cache locality without extra samples",
+      "serial/parallel ground rows and observed processes",
+      "duplicate outside-crop counting",
+      "missing-ground error context",
+      "missing-ground skip",
+      "coarse fallback and zoom reporting",
+      "preparation worker override and validation",
+      "first-source height provenance",
+      "bounded overlap activity diagnostics"
+    ]
+  },
+  "user_report_preparation_diagnosis": {
+    "source": "summarized user-supplied v1.2.0 report; original report and paths not bundled",
+    "building_parts": 196040,
+    "requested_workers": 8,
+    "total_seconds": 844.1321658460074,
+    "model_encoding_seconds": 94.06547650601715,
+    "tile_decodes": 207620,
+    "tile_decode_seconds": 425.333486841846,
+    "tile_query_seconds": 27.06944600539282,
+    "tile_png_payload_bytes": 6383017933,
+    "conclusion": "serial preparation/decode dominated; original report had no observed-worker concurrency metrics",
+    "new_user_nas_runtime": "not yet measured"
+  },
+  "concurrency_defaults": {
+    "cpu_workers": 4,
+    "download_threads": 4,
+    "preparation": "inherits --workers unless --prepare-workers is specified",
+    "cli_defaults_and_serial_overrides": "verified for downloader/model converter/baker",
+    "historical_benchmark_timings": "retained with their original explicit settings"
+  },
+  "latest_user_reported_performance": {
+    "approximate_buildings": 75000,
+    "download_seconds": 35,
+    "model_generation_seconds": 70,
+    "version_and_worker_settings": "not explicitly specified; reported following v1.4.0 delivery",
+    "cache_state": "not specified",
+    "device_import_verification": "pending in user report"
+  }
+}
